@@ -12,7 +12,7 @@ entries:
     name: rewriter
     type: application
     urls:
-    - https://github.com/ietf-tools/container-rewriter/releases/download/rewriter-1.8.1/rewriter-1.8.1.tgz
+    - https://github.com/ietf-tools/container-rewriter/releases/download/1.8.1/rewriter-1.8.1.tgz
     version: 1.8.1
   - apiVersion: v2
     appVersion: 1.8.0
@@ -25,7 +25,7 @@ entries:
     name: rewriter
     type: application
     urls:
-    - https://github.com/ietf-tools/container-rewriter/releases/download/rewriter-1.8.0/rewriter-1.8.0.tgz
+    - https://github.com/ietf-tools/container-rewriter/releases/download/1.8.0/rewriter-1.8.0.tgz
     version: 1.8.0
   - apiVersion: v2
     appVersion: 1.7.1
@@ -38,7 +38,7 @@ entries:
     name: rewriter
     type: application
     urls:
-    - https://github.com/ietf-tools/container-rewriter/releases/download/rewriter-1.7.1/rewriter-1.7.1.tgz
+    - https://github.com/ietf-tools/container-rewriter/releases/download/1.7.1/rewriter-1.7.1.tgz
     version: 1.7.1
   - apiVersion: v2
     appVersion: 1.7.0
@@ -51,7 +51,7 @@ entries:
     name: rewriter
     type: application
     urls:
-    - https://github.com/ietf-tools/container-rewriter/releases/download/rewriter-1.7.0/rewriter-1.7.0.tgz
+    - https://github.com/ietf-tools/container-rewriter/releases/download/1.7.0/rewriter-1.7.0.tgz
     version: 1.7.0
   - apiVersion: v2
     appVersion: 1.6.4
@@ -64,7 +64,7 @@ entries:
     name: rewriter
     type: application
     urls:
-    - https://github.com/ietf-tools/container-rewriter/releases/download/rewriter-1.6.4/rewriter-1.6.4.tgz
+    - https://github.com/ietf-tools/container-rewriter/releases/download/1.6.4/rewriter-1.6.4.tgz
     version: 1.6.4
   - apiVersion: v2
     appVersion: 1.6.3
