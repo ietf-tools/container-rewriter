@@ -36,7 +36,7 @@ jobs:
 
       - name: Check the chart version matches the tag
         run: |
-          version=$(helm show chart charts/rewriter | awk '$1 == "version:" { print $2 }')
+          version=$(yq '.version' charts/rewriter/Chart.yaml)
           if [ "$version" != "$TAG" ]; then
             echo "::error::charts/rewriter/Chart.yaml has version '$version' but the release tag is '$TAG'. Bump the chart version and appVersion before releasing."
             exit 1
