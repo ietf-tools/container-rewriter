@@ -123,8 +123,10 @@ spec:
           {{- end }}
       {{- if .Values.filebeat.enabled }}
       initContainers:
-      - name: filebeat
-        image: elastic/filebeat:{{ .Values.filebeat.filebeatVersion }}
+      # one filebeat per destination, so each one gets every log line
+      {{- range $d := (include "rewriter.filebeatDestinations" . | fromYaml).destinations }}
+      - name: filebeat-{{ $d.name }}
+        image: elastic/filebeat:{{ $.Values.filebeat.filebeatVersion }}
         imagePullPolicy: IfNotPresent
         restartPolicy: Always
         args:
@@ -136,14 +138,20 @@ spec:
             mountPath: /var/log
           - name: filebeat-config
             mountPath: /etc/filebeat.yml
-            subPath: filebeat.yml
+            subPath: {{ $d.name }}.yml
             readOnly: true
-          {{- if .Values.filebeat.tlsCA }}
-          - name: filebeat-ca
+          {{- if and $d.ssl.enabled $d.ssl.ca }}
+          - name: filebeat-config
             mountPath: /etc/filebeat/ca.pem
-            subPath: ca.pem
+            subPath: {{ $d.name }}-ca.pem
             readOnly: true
           {{- end }}
+          {{- if $d.ssl.existingSecret }}
+          - name: filebeat-{{ $d.name }}-tls
+            mountPath: /etc/filebeat/tls
+            readOnly: true
+          {{- end }}
+      {{- end }}
       {{- end }}
       volumes:
         - name: logs
@@ -160,11 +168,19 @@ spec:
           configMap:
             name: {{ include "rewriter.fullname" . }}-filebeat-config
             defaultMode: 0444
-        {{- if .Values.filebeat.tlsCA }}
-        - name: filebeat-ca
-          configMap:
-            name: {{ include "rewriter.fullname" . }}-filebeat-ca
-            defaultMode: 0444
+        {{- range $d := (include "rewriter.filebeatDestinations" . | fromYaml).destinations }}
+        {{- if $d.ssl.existingSecret }}
+        # the mTLS client certificate and key
+        - name: filebeat-{{ $d.name }}-tls
+          secret:
+            secretName: {{ $d.ssl.existingSecret }}
+            defaultMode: 0400
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+        {{- end }}
         {{- end }}
         {{- end }}
       {{- with .Values.dnsPolicy }}
