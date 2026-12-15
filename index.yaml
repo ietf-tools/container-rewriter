@@ -2,6 +2,19 @@ apiVersion: v1
 entries:
   rewriter:
   - apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-15T00:47:27.979794414Z"
+    description: IETF rewriting milter deployment for kubernetes
+    digest: 710d927c196dc8f8d042795b2448cc426cf5910bd8c036b64fd28f6450cafb83
+    maintainers:
+    - name: Dane Foster
+    - name: Sam Sargeant
+    name: rewriter
+    type: application
+    urls:
+    - https://github.com/ietf-tools/container-rewriter/releases/download/1.11.0/rewriter-1.11.0.tgz
+    version: 1.11.0
+  - apiVersion: v2
     appVersion: 1.10.1
     created: "2026-12-14T02:46:17.541748214Z"
     description: IETF rewriting milter deployment for kubernetes
@@ -845,4 +858,4 @@ entries:
     urls:
     - https://github.com/ietf-tools/container-rewriter/releases/download/1.0.0/rewriter-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-14T02:46:17.540930121Z"
+generated: "2026-12-15T00:47:27.978734927Z"
