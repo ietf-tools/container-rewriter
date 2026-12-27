@@ -4,6 +4,7 @@ import email.utils
 import logging
 import os
 import re
+import socket
 import threading
 from email.header import Header, decode_header, make_header
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -132,14 +133,43 @@ logger.addHandler(file_handler)
 logging = logging.LoggerAdapter(logger)
 
 
+# SMFIC_OPTNEG, which opens a milter session: length 13, protocol version 6,
+# every action, every protocol option
+MILTER_OPTNEG = b"\0\0\0\x0dO\0\0\0\x06\0\0\x01\xff\0\x1f\xff\xff"
+MILTER_QUIT = b"\0\0\0\x01Q"
+
+
+def milter_answers(timeout=2):
+    # the milter runs in its own thread, so the HTTP server can outlive it:
+    # open a milter session and see that it is answered
+    try:
+        with socket.create_connection(("127.0.0.1", int(milter_listening_port)), timeout) as s:
+            s.sendall(MILTER_OPTNEG)
+            reply = b""
+            while len(reply) < 5:
+                chunk = s.recv(5 - len(reply))
+                if not chunk:
+                    return False
+                reply += chunk
+            s.sendall(MILTER_QUIT)
+            return reply[4:] == b"O"
+    except OSError:
+        return False
+
+
 class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
-        if self.path != "/healthz":
+        if self.path not in ("/healthz", "/livez"):
             log_line = format % args
             logging.info(f"{log_line} [{self}]")
 
     def do_GET(self):
-        if self.path == "/healthz":
+        if self.path in ("/healthz", "/livez") and not milter_answers():
+            self.send_response(503)
+            self.send_header("Content-type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"Milter not answering")
+        elif self.path == "/healthz":
             try:
                 with get_db_pool().connection() as conn, conn.cursor() as cur:
 
