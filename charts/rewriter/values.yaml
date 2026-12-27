@@ -130,14 +130,17 @@ resources: {}
   #   cpu: 100m
   #   memory: 128Mi
 
+# /livez: the milter port answers a milter handshake. It leaves the database
+# out: restarting the rewriter does not bring the database back.
 livenessProbe:
   httpGet:
-    path: /healthz
+    path: /livez
     port: 8000
   initialDelaySeconds: 5
   periodSeconds: 10
   timeoutSeconds: 5
 
+# /healthz: the milter port answers and the database can be queried
 readinessProbe:
   httpGet:
     path: /healthz
